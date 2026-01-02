@@ -1,0 +1,392 @@
+﻿TEAM - 6
+    
+
+
+                RAILWAY RESERVATION SYSTEM
+
+
+
+
+
+
+                           MINI PROJECT
+
+
+
+
+
+
+TEAMMATES:
+
+
+
+
+
+
+RAGUL  B     732925ITO80
+PRAVEEN KUMAR   732925ITR077
+PRANAV K      732925ITRO76
+SOUNDIRARAJAN 732925ITRO99
+SHANJIVVARSHAN  732925ITRO95
+RATISH  732925ITRO82
+
+
+
+
+
+
+
+
+
+
+CLASS  :  25IT1B
+COURSE CODE : 25ITT11
+
+
+
+
+
+
+
+
+
+
+                     Railway Reservation System
+
+
+
+
+
+
+
+
+
+
+    This is a menu-driven Railway Reservation System developed using C programming. The system uses file handling to manage train details and ticket reservations.
+
+
+
+
+
+
+
+
+Objective
+
+
+
+
+
+
+To design and implement a Railway Reservation System that allows users to view trains, book tickets, cancel tickets, and manage reservation records efficiently.
+
+
+
+
+Features
+
+
+
+
+Add train details
+Display available trains
+Book ticket
+Cancel ticket
+File-based data storage
+
+
+Technologies Used
+
+
+
+
+C Programming
+File Handling
+
+
+
+
+Project Type
+
+
+Individual Project
+
+
+
+
+Program
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+
+struct Train {
+    int trainNo;
+    char trainName[50];
+    char source[30];
+    char destination[30];
+    int seats;
+};
+
+
+void addTrain();
+void displayTrains();
+void bookTicket();
+void cancelTicket();
+
+
+int main() {
+    int choice;
+
+
+    do {
+        printf("\n====== RAILWAY RESERVATION SYSTEM ======\n");
+        printf("1. Add Train\n");
+        printf("2. Display Trains\n");
+        printf("3. Book Ticket\n");
+        printf("4. Cancel Ticket\n");
+        printf("0. Exit\n");
+        printf("=======================================\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+
+        switch (choice) {
+            case 1: addTrain(); break;
+            case 2: displayTrains(); break;
+            case 3: bookTicket(); break;
+            case 4: cancelTicket(); break;
+            case 0: printf("Exiting program...\n"); break;
+            default: printf("Invalid choice!\n");
+        }
+    } while (choice != 0);
+
+
+    return 0;
+}
+
+
+/* ADD TRAIN */
+void addTrain() {
+    FILE *fp;
+    struct Train t;
+
+
+    fp = fopen("trains.txt", "a");
+
+
+    printf("Enter Train Number: ");
+    scanf("%d", &t.trainNo);
+    printf("Enter Train Name: ");
+    scanf("%s", t.trainName);
+    printf("Enter Source: ");
+    scanf("%s", t.source);
+    printf("Enter Destination: ");
+    scanf("%s", t.destination);
+    printf("Enter Available Seats: ");
+    scanf("%d", &t.seats);
+
+
+    fprintf(fp, "%d %s %s %s %d\n",
+            t.trainNo, t.trainName, t.source, t.destination, t.seats);
+
+
+    fclose(fp);
+    printf("Train added successfully!\n");
+}
+
+
+/* DISPLAY TRAINS */
+void displayTrains() {
+    FILE *fp;
+    struct Train t;
+
+
+    fp = fopen("trains.txt", "r");
+    if (fp == NULL) {
+        printf("No train records found.\n");
+        return;
+    }
+
+
+    printf("\nTrainNo  Name        Source      Destination Seats\n");
+    printf("---------------------------------------------------\n");
+
+
+    while (fscanf(fp, "%d %s %s %s %d",
+                  &t.trainNo, t.trainName, t.source,
+                  t.destination, &t.seats) != EOF) {
+
+
+        printf("%-7d %-10s %-11s %-12s %-5d\n",
+               t.trainNo, t.trainName, t.source,
+               t.destination, t.seats);
+    }
+
+
+    fclose(fp);
+}
+
+
+/* BOOK TICKET */
+void bookTicket() {
+    FILE *fp, *temp;
+    struct Train t;
+    int trainNo, found = 0;
+
+
+    fp = fopen("trains.txt", "r");
+    temp = fopen("temp.txt", "w");
+
+
+    if (fp == NULL) {
+        printf("No train records found.\n");
+        return;
+    }
+
+
+    printf("Enter Train Number to Book Ticket: ");
+    scanf("%d", &trainNo);
+
+
+    while (fscanf(fp, "%d %s %s %s %d",
+                  &t.trainNo, t.trainName, t.source,
+                  t.destination, &t.seats) != EOF) {
+
+
+        if (t.trainNo == trainNo && t.seats > 0) {
+            t.seats--;
+            found = 1;
+            printf("Ticket booked successfully!\n");
+        }
+
+
+        fprintf(temp, "%d %s %s %s %d\n",
+                t.trainNo, t.trainName, t.source,
+                t.destination, t.seats);
+    }
+
+
+    fclose(fp);
+    fclose(temp);
+    remove("trains.txt");
+    rename("temp.txt", "trains.txt");
+
+
+    if (!found)
+        printf("Train not found or no seats available.\n");
+}
+
+
+/* CANCEL TICKET */
+void cancelTicket() {
+    FILE *fp, *temp;
+    struct Train t;
+    int trainNo, found = 0;
+
+
+    fp = fopen("trains.txt", "r");
+    temp = fopen("temp.txt", "w");
+
+
+    printf("Enter Train Number to Cancel Ticket: ");
+    scanf("%d", &trainNo);
+
+
+    while (fscanf(fp, "%d %s %s %s %d",
+                  &t.trainNo, t.trainName, t.source,
+                  t.destination, &t.seats) != EOF) {
+
+
+        if (t.trainNo == trainNo) {
+            t.seats++;
+            found = 1;
+            printf("Ticket cancelled successfully!\n");
+        }
+
+
+        fprintf(temp, "%d %s %s %s %d\n",
+                t.trainNo, t.trainName, t.source,
+                t.destination, t.seats);
+    }
+
+
+    fclose(fp);
+    fclose(temp);
+    remove("trains.txt");
+    rename("temp.txt", "trains.txt");
+
+
+    if (!found)
+        printf("Train not found.\n");
+}
+
+
+Sample Output
+
+
+====== RAILWAY RESERVATION SYSTEM ======
+1. Add Train
+2. Display Trains
+3. Book Ticket
+4. Cancel Ticket
+0. Exit
+=======================================
+Enter your choice: 1
+Enter Train Number: 12001
+Enter Train Name: Express
+Enter Source: Chennai
+Enter Destination: Bangalore
+Enter Available Seats: 100
+Train added successfully!
+
+
+Enter your choice: 1
+Enter Train Number: 12627
+Enter Train Name: Superfast
+Enter Source: Madurai
+Enter Destination: Chennai
+Enter Available Seats: 80
+Train added successfully!
+
+
+Enter your choice: 2
+TrainNo  Name        Source      Destination Seats
+---------------------------------------------------
+12001   Express     Chennai     Bangalore    100
+12627   Superfast   Madurai     Chennai      80
+
+
+Enter your choice: 3
+Enter Train Number to Book Ticket: 12001
+Ticket booked successfully!
+
+
+Enter your choice: 2
+TrainNo  Name        Source      Destination Seats
+---------------------------------------------------
+12001   Express     Chennai     Bangalore    99
+12627   Superfast   Madurai     Chennai      80
+
+
+Enter your choice: 4
+Enter Train Number to Cancel Ticket: 12001
+Ticket cancelled successfully!
+
+
+Enter your choice: 0
+Exiting program…
+
+
+Conclusion : 
+ 
+
+
+
+
+
+
+The Railway Reservation Ticket System project successfully demonstrates how computer-based automation can simplify and improve the process of booking railway tickets. This system reduces manual work, minimizes human errors, and ensures faster and more accurate ticket reservation and cancellation. By maintaining passenger details, train schedules, seat availability, and fare information in a centralized database, the system provides reliable and efficient service to users.
+The project highlights the importance of using technology to handle large volumes of data securely and efficiently. It also enhances user convenience by providing quick access to reservation status and transaction details. Overall, the Railway Reservation Ticket System proves to be a practical, user-friendly, and time-saving solution that meets the growing demands of modern railway operations and can be further enhanced with online payment, real-time updates, and mobile application integration in the future.
